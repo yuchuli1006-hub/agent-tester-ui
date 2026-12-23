@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 테스터 · Drive 폴더</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --mute:#667085; --line:#e4e7ec;
+    --acc:#0b57d0; --acc-soft:#e8f0fe; --danger:#b42318; --ok:#067647;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid #7cacf8;outline-offset:2px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* 상단 */
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+  .brand h1{font-size:18px;margin:0;line-height:1.2}
+  .brand p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+  .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#ecfdf3;color:var(--ok);font-size:12px;font-weight:700}
+  .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn:hover{background:#f2f4f7}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  .btn.primary:hover{background:#0a4cb5}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  main.wrap{padding-top:24px;padding-bottom:80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* 로그인 전 */
+  .hero{max-width:560px;margin:56px auto 0;padding:36px;text-align:center}
+  .hero h2{margin:0 0 8px;font-size:22px}
+  .hero p{margin:0 0 20px;color:var(--mute)}
+  .perm{text-align:left;background:var(--bg);border-radius:12px;padding:14px 18px;margin:0 0 22px;font-size:14px}
+  .perm b{display:block;margin-bottom:6px}
+  .perm ul{margin:0;padding-left:18px;color:var(--mute)}
+  .hero .btn.primary{padding:12px 22px;font-size:15px}
+  .note{margin-top:14px;font-size:12px;color:var(--mute)}
+
+  /* 경로·도구 */
+  .crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:14px;margin-bottom:14px}
+  .crumbs button{border:0;background:none;padding:6px 8px;border-radius:8px;color:var(--mute);font-weight:600}
+  .crumbs button:hover{background:#eaecf0}
+  .crumbs button[aria-current]{color:var(--ink);cursor:default}
+  .crumbs button[aria-current]:hover{background:none}
+  .crumbs span{color:#98a2b3}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card)}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#98a2b3}
+
+  /* 목록 */
+  .drop{position:relative}
+  .row{display:grid;grid-template-columns:44px 1fr 110px 150px 44px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row.head{font-size:12px;color:var(--mute);font-weight:700;padding:10px 18px;background:#fafbfc;border-radius:var(--radius) var(--radius) 0 0}
+  .row.item:hover{background:#fafbff}
+  .open{all:unset;display:contents;cursor:pointer}
+  .ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+  .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;background:none;border:0;text-align:left;padding:4px 0;color:var(--ink)}
+  .name:hover{color:var(--acc);text-decoration:underline}
+  .meta{font-size:13px;color:var(--mute)}
+  .kebab{border:0;background:none;border-radius:8px;width:34px;height:34px;color:var(--mute);font-size:18px}
+  .kebab:hover{background:#eaecf0;color:var(--danger)}
+
+  .empty{padding:56px 20px;text-align:center;color:var(--mute)}
+  .empty h3{margin:0 0 6px;color:var(--ink);font-size:17px}
+  .skel{height:18px;border-radius:6px;background:linear-gradient(90deg,#eef0f3,#f7f8fa,#eef0f3);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .overlay{position:absolute;inset:0;border:2px dashed var(--acc);background:rgba(232,240,254,.92);border-radius:var(--radius);display:none;place-items:center;font-weight:700;color:var(--acc);font-size:17px;z-index:2}
+  .drop.over .overlay{display:grid}
+
+  /* 대화상자·알림 */
+  dialog{border:0;border-radius:16px;padding:24px;width:min(420px,92vw);box-shadow:0 20px 50px rgba(16,24,40,.25)}
+  dialog::backdrop{background:rgba(16,24,40,.45)}
+  dialog h3{margin:0 0 6px;font-size:18px}
+  dialog p{margin:0 0 14px;color:var(--mute);font-size:14px}
+  dialog input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:16px}
+  .actions{display:flex;justify-content:flex-end;gap:8px}
+  #toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:20;width:min(460px,92vw)}
+  .toast{background:#1d2939;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(16,24,40,.3)}
+  .toast.err{background:var(--danger)}
+  .toast.ok{background:#05603a}
+  .prog{position:fixed;right:20px;bottom:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);font-size:13px;display:none;z-index:15}
+  [hidden]{display:none!important}
+
+  /* 탭 */
+  .tabs{display:flex;gap:4px;padding-bottom:0}
+  .tab{border:0;background:none;padding:10px 16px;font-weight:700;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+
+  /* 슬라이드 */
+  .deck{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  .decklist{display:flex;flex-direction:column;gap:10px}
+  .dk{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:block}
+  .dk:hover{border-color:#b2c7f0}
+  .dk[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+  .dk:focus-visible{outline:3px solid #7cacf8;outline-offset:2px}
+  .dk b{display:block;font-size:15px;margin-bottom:2px}
+  .dk span{font-size:13px;color:var(--mute)}
+  .dk em{font-style:normal;font-size:11px;font-weight:700;color:var(--acc);display:block;margin-bottom:4px;letter-spacing:.04em}
+  .stage{padding:14px}
+  .stagehead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .stagehead h2{margin:0;font-size:17px;flex:1;min-width:0}
+  .frame{width:100%;border:0;border-radius:10px;background:#101828;display:block}
+  .hint{font-size:12px;color:var(--mute);margin:10px 2px 0}
+  @media (max-width:860px){ .deck{grid-template-columns:1fr} .decklist{flex-direction:row;overflow-x:auto} .dk{min-width:220px} }
+
+  @media (max-width:700px){
+    .row{grid-template-columns:40px 1fr 40px}
+    .row .size,.row .date{display:none}
+    .row.head{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">AT</div>
+      <div>
+        <h1>에이전트 테스터</h1>
+        <p>Google Drive 폴더와 연결된 작업 화면</p>
+      </div>
+    </div>
+    <div class="who" id="who" hidden>
+      <span class="chip" id="chip">연결됨</span>
+      <span id="email"></span>
+      <a class="btn" id="openDrive" target="_blank" rel="noopener">Drive에서 열기</a>
+      <button class="btn ghost" id="logout">연결 해제</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="화면 선택">
+      <button class="tab" role="tab" id="tabFiles" aria-selected="true">폴더 파일</button>
+      <button class="tab" role="tab" id="tabSlides" aria-selected="false">슬라이드</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="filesPane">
+  <!-- 로그인 전 -->
+  <section class="card hero" id="login" hidden>
+    <h2>Google Drive에 연결하세요</h2>
+    <p>‘에이전트 테스터’ 폴더의 파일을 이 화면에서 보고, 올리고, 정리할 수 있습니다.</p>
+    <div class="perm">
+      <b>연결하면 이런 일이 일어납니다</b>
+      <ul>
+        <li>Google 로그인 창에서 본인 계정으로 승인합니다.</li>
+        <li>이 화면은 ‘에이전트 테스터’ 폴더와 그 안에서만 동작합니다.</li>
+        <li>삭제는 휴지통으로 이동만 하며, 언제든 복구할 수 있습니다.</li>
+        <li>‘연결 해제’를 누르면 권한이 취소됩니다.</li>
+      </ul>
+    </div>
+    <a class="btn primary" id="loginBtn" href="/auth/login">Google로 연결</a>
+    <p class="note" id="loginNote"></p>
+    <p class="note">승인 화면에 ‘확인되지 않은 앱’ 안내가 보이면, 테스트 중인 본인 앱이므로 ‘고급 → 계속’을 눌러 진행하세요.</p>
+  </section>
+
+  <!-- 연결 후 -->
+  <section id="app" hidden>
+    <nav class="crumbs" id="crumbs" aria-label="폴더 경로"></nav>
+    <div class="tools">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="이 폴더에서 이름으로 검색" aria-label="이름으로 검색">
+      </label>
+      <button class="btn" id="newFolder">새 폴더</button>
+      <button class="btn primary" id="uploadBtn">파일 올리기</button>
+      <input type="file" id="file" multiple hidden>
+    </div>
+    <div class="card drop" id="drop">
+      <div class="overlay">여기에 놓으면 이 폴더에 올라갑니다</div>
+      <div class="row head" aria-hidden="true"><span></span><span>이름</span><span>크기</span><span>수정한 날짜</span><span></span></div>
+      <div id="list" aria-live="polite"></div>
+    </div>
+    <p class="note" style="text-align:center">파일을 화면으로 끌어다 놓아도 올라갑니다. 한 번에 최대 100MB까지. Google 슬라이드 파일은 이름을 누르면 ‘슬라이드’ 탭에서 바로 볼 수 있습니다.</p>
+  </section>
+  </div>
+
+  <!-- 슬라이드 -->
+  <section id="slidesPane" hidden>
+    <div class="deck">
+      <div class="decklist" id="decklist" role="group" aria-label="슬라이드 목록"></div>
+      <div class="card stage">
+        <div class="stagehead">
+          <h2 id="deckTitle"></h2>
+          <a class="btn" id="deckOpen" target="_blank" rel="noopener">새 탭에서 열기</a>
+          <button class="btn" id="deckFull">전체 화면</button>
+        </div>
+        <iframe class="frame" id="frame" title="슬라이드 보기" allowfullscreen></iframe>
+        <p class="hint">화면 아래 화살표나 키보드 ← → 로 넘길 수 있습니다. 슬라이드가 보이지 않으면 이 Chrome에서 Google에 로그인되어 있는지 확인해 주세요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgFolder">
+  <form method="dialog" id="fFolder">
+    <h3>새 폴더</h3><p>현재 폴더 안에 만듭니다.</p>
+    <input id="folderName" placeholder="폴더 이름" maxlength="100" required>
+    <div class="actions"><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn primary" value="ok">만들기</button></div>
+  </form>
+</dialog>
+<dialog id="dlgTrash">
+  <form method="dialog">
+    <h3>휴지통으로 이동할까요?</h3><p id="trashMsg"></p>
+    <div class="actions"><button class="btn" value="cancel">취소</button><button class="btn danger" value="ok">휴지통으로 이동</button></div>
+  </form>
+</dialog>
+<div id="toasts" role="status"></div>
+<div class="prog" id="prog"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const H = { 'X-Requested-With': 'agent-tester' };
+let root = null, cur = null, term = '', timer = null;
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { ...H, ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error(j.error || '로그인이 필요합니다'); }
+  if (!r.ok) throw new Error(j.error || '요청에 실패했습니다');
+  return j;
+}
+function toast(msg, kind = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function kind(m) {
+  if (m === 'application/vnd.google-apps.folder') return ['폴더', '#5f6b7a'];
+  if (m === 'application/vnd.google-apps.document') return ['문서', '#1a73e8'];
+  if (m === 'application/vnd.google-apps.spreadsheet') return ['시트', '#188038'];
+  if (m === 'application/vnd.google-apps.presentation') return ['슬라이드', '#e8a200'];
+  if (m.startsWith('image/')) return ['이미지', '#c5221f'];
+  if (m === 'application/pdf') return ['PDF', '#d93025'];
+  if (m.startsWith('video/')) return ['영상', '#7b3fe4'];
+  if (m.startsWith('text/')) return ['텍스트', '#667085'];
+  if (/presentationml/.test(m)) return ['PPT', '#d24726'];
+  if (/wordprocessingml|hwp/.test(m)) return ['문서', '#2b579a'];
+  if (/spreadsheetml/.test(m)) return ['엑셀', '#217346'];
+  return ['파일', '#98a2b3'];
+}
+function size(n) { n = +n; if (!n) return '—'; const u = ['B','KB','MB','GB']; let i = 0; while (n >= 1024 && i < 3) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + ' ' + u[i]; }
+function date(s) { const d = new Date(s); return d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }); }
+
+function showLogin() { $('#login').hidden = false; $('#app').hidden = true; $('#who').hidden = true; }
+async function init() {
+  if (new URLSearchParams(location.search).get('login') === 'failed') $('#loginNote').textContent = '로그인에 실패했습니다. 다시 시도해 주세요.';
+  const s = await api('/api/status').catch(() => null);
+  if (!s || !s.authed) return showLogin();
+  root = s.rootId; cur = root;
+  $('#login').hidden = true; $('#app').hidden = false; $('#who').hidden = false;
+  $('#email').textContent = s.user.emailAddress;
+  load();
+}
+async function load() {
+  $('#openDrive').href = 'https://drive.google.com/drive/folders/' + cur;
+  $('#list').innerHTML = [1,2,3].map(() => '<div class="row"><span class="skel" style="width:36px;height:36px"></span><span class="skel"></span><span></span><span></span><span></span></div>').join('');
+  try {
+    const [p, f] = await Promise.all([
+      api('/api/path?id=' + cur),
+      api('/api/files?folder=' + cur + '&q=' + encodeURIComponent(term)),
+    ]);
+    $('#crumbs').innerHTML = p.trail.map((c, i) => {
+      const last = i === p.trail.length - 1;
+      return (i ? '<span aria-hidden="true">›</span>' : '') + `<button data-id="${c.id}" ${last ? 'aria-current="page"' : ''}>${esc(c.name)}</button>`;
+    }).join('');
+    render(f.files || []);
+  } catch (e) { $('#list').innerHTML = `<div class="empty"><h3>불러오지 못했습니다</h3>${esc(e.message)}</div>`; }
+}
+function render(files) {
+  if (!files.length) {
+    $('#list').innerHTML = term
+      ? `<div class="empty"><h3>검색 결과가 없습니다</h3>‘${esc(term)}’와 이름이 맞는 항목이 없습니다.</div>`
+      : `<div class="empty"><h3>아직 비어 있습니다</h3>‘파일 올리기’를 누르거나 파일을 이 화면으로 끌어다 놓으세요.</div>`;
+    return;
+  }
+  $('#list').innerHTML = files.map(f => {
+    const [label, color] = kind(f.mimeType); const isDir = label === '폴더';
+    return `<div class="row item">
+      <span class="ico" style="background:${color}">${label.length > 3 ? label.slice(0, 2) : label}</span>
+      <button class="name" data-act="open" data-id="${f.id}" data-dir="${isDir ? 1 : 0}" data-slide="${f.mimeType === 'application/vnd.google-apps.presentation' ? 1 : 0}" data-link="${esc(f.webViewLink || '')}" title="${esc(f.name)}">${esc(f.name)}</button>
+      <span class="meta size">${isDir ? '—' : size(f.size)}</span>
+      <span class="meta date">${date(f.modifiedTime)}</span>
+      <button class="kebab" data-act="trash" data-id="${f.id}" data-name="${esc(f.name)}" aria-label="${esc(f.name)} 휴지통으로 이동" title="휴지통으로 이동">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('#crumbs') && b.dataset.id && !b.hasAttribute('aria-current')) { cur = b.dataset.id; term = ''; $('#q').value = ''; load(); }
+  if (b.dataset.act === 'open') {
+    if (b.dataset.dir === '1') { cur = b.dataset.id; term = ''; $('#q').value = ''; load(); }
+    else if (b.dataset.slide === '1') openDeck(b.dataset.id, b.textContent);
+    else if (b.dataset.link) window.open(b.dataset.link, '_blank', 'noopener');
+  }
+  if (b.dataset.act === 'trash') {
+    $('#trashMsg').textContent = `‘${b.dataset.name}’을(를) 휴지통으로 옮깁니다. Drive 휴지통에서 복구할 수 있습니다.`;
+    const d = $('#dlgTrash'); d.returnValue = ''; d.showModal();
+    d.onclose = async () => {
+      if (d.returnValue !== 'ok') return;
+      try { await api('/api/trash', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.id }) }); toast('휴지통으로 옮겼습니다', 'ok'); load(); }
+      catch (err) { toast(err.message, 'err'); }
+    };
+  }
+});
+$('#logout').onclick = async () => { await api('/auth/logout', { method: 'POST' }).catch(() => {}); toast('연결을 해제했습니다'); showLogin(); };
+$('#q').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { term = e.target.value.trim(); load(); }, 300); });
+
+$('#newFolder').onclick = () => { $('#folderName').value = ''; $('#dlgFolder').returnValue = ''; $('#dlgFolder').showModal(); setTimeout(() => $('#folderName').focus(), 50); };
+$('#dlgFolder').onclose = async () => {
+  const d = $('#dlgFolder'); if (d.returnValue !== 'ok') return;
+  const name = $('#folderName').value.trim(); if (!name) return;
+  try { await api('/api/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parent: cur, name }) }); toast(`‘${name}’ 폴더를 만들었습니다`, 'ok'); load(); }
+  catch (e) { toast(e.message, 'err'); }
+};
+
+async function upload(files) {
+  const list = [...files]; if (!list.length) return;
+  const pr = $('#prog'); pr.style.display = 'block';
+  let done = 0;
+  for (const f of list) {
+    pr.textContent = `올리는 중 ${done + 1}/${list.length} · ${f.name}`;
+    try {
+      await api(`/api/upload?parent=${cur}&name=${encodeURIComponent(f.name)}`, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
+      done++;
+    } catch (e) { toast(`${f.name}: ${e.message}`, 'err'); }
+  }
+  pr.style.display = 'none';
+  if (done) { toast(`${done}개 파일을 올렸습니다`, 'ok'); load(); }
+}
+$('#uploadBtn').onclick = () => $('#file').click();
+$('#file').onchange = e => { upload(e.target.files); e.target.value = ''; };
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === drop) drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => upload(e.dataTransfer.files));
+window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => e.preventDefault());
+
+/* ───── 슬라이드 탭 ───── */
+const DECKS = [
+  { id: '1gD1B8zCevhnXjtlMUe_x8H_racpB7ebN3Et84unrESQ', title: '논문으로 읽는 포항 관광', sub: '포항 관광객을 위한 연구 안내 · 8장', tag: '추천' },
+  { id: '1WLjaq4X5a-p6Gc4WuYae0xjCHw6hFVkyU1i-lEQ4S-0', title: '보경사에서 호미곶까지', sub: '포항 여행 7곳 소개', tag: '여행' },
+  { id: '1hcDqzZbT7pTOerqvt-EaWyu3J8SobDUv2_3e3Z0HGic', title: '안녕하세요', sub: '1장짜리 테스트 슬라이드', tag: '테스트' },
+];
+let deck = null;
+function sizeFrame() { const f = $('#frame'); f.style.height = Math.round(f.clientWidth * 9 / 16 + 36) + 'px'; }
+function openDeck(id, title) {
+  if (!DECKS.some(d => d.id === id)) DECKS.push({ id, title: title || '슬라이드', sub: '폴더에서 연 슬라이드', tag: '폴더' });
+  deck = DECKS.find(d => d.id === id); setTab('slides'); renderDecks();
+  $('#deckTitle').textContent = deck.title;
+  $('#deckOpen').href = `https://docs.google.com/presentation/d/${id}/edit`;
+  $('#frame').src = `https://docs.google.com/presentation/d/${id}/embed?start=false&loop=false`;
+  sizeFrame();
+}
+function renderDecks() {
+  $('#decklist').innerHTML = DECKS.map(d => `<button class="dk" data-deck="${d.id}" aria-pressed="${deck && deck.id === d.id}"><em>${esc(d.tag)}</em><b>${esc(d.title)}</b><span>${esc(d.sub)}</span></button>`).join('');
+}
+$('#decklist').addEventListener('click', e => { const b = e.target.closest('.dk'); if (b) openDeck(b.dataset.deck); });
+$('#deckFull').onclick = () => { const f = $('#frame'); (f.requestFullscreen || f.webkitRequestFullscreen).call(f); };
+function setTab(t) {
+  const s = t === 'slides';
+  $('#slidesPane').hidden = !s; $('#filesPane').hidden = s;
+  $('#tabSlides').setAttribute('aria-selected', s); $('#tabFiles').setAttribute('aria-selected', !s);
+  if (s) { if (!deck) { deck = DECKS[0]; renderDecks(); $('#deckTitle').textContent = deck.title; $('#deckOpen').href = `https://docs.google.com/presentation/d/${deck.id}/edit`; $('#frame').src = `https://docs.google.com/presentation/d/${deck.id}/embed?start=false&loop=false`; } sizeFrame(); }
+  history.replaceState(null, '', s ? '#slides' : '#files');
+}
+$('#tabFiles').onclick = () => setTab('files'); $('#tabSlides').onclick = () => setTab('slides');
+window.addEventListener('resize', sizeFrame);
+/* 배포본(GitHub Pages)에는 서버가 없다: 폴더 파일 탭은 안내만 보여 주고 슬라이드 탭을 먼저 연다 */
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
+if (!LOCAL) {
+  $('#login').querySelector('h2').textContent = '폴더 파일은 내 PC에서 연결해 사용합니다';
+  $('#login').querySelector('p').textContent = '이 공개 페이지에는 Drive에 접속하는 서버가 없습니다. 슬라이드 보기만 이용할 수 있습니다.';
+  $('#login').querySelector('.perm').innerHTML = '<b>폴더 파일 기능을 쓰려면</b><ul><li>저장소를 내려받아 <code>agent-tester-ui</code> 폴더에서 <code>node server.js</code>를 실행합니다.</li><li><code>http://127.0.0.1:3000</code>에서 본인 Google 계정으로 연결합니다.</li></ul>';
+  $('#loginBtn').hidden = true;
+  $('#login').querySelectorAll('.note').forEach(n => n.hidden = true);
+  if (location.hash !== '#files') setTab('slides');
+} else if (location.hash === '#slides') setTab('slides');
+
+init();
+</script>
+</body>
+</html>

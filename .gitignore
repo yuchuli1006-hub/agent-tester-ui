@@ -1,0 +1,4 @@
+.auth/
+token.json
+node_modules/
+*.log
